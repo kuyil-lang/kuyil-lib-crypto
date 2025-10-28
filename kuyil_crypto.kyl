@@ -1,0 +1,102 @@
+// Crypto utilities for Kuyil language
+// Version: 1.0.0
+// Dependencies: crypto_utils shared library
+
+// Hash a string using SHA256
+fun crypto_hash_sha256(data) {
+    return call_function("crypto_sha256", data, str_length(data))
+}
+
+// Hash a string using MD5 (for compatibility, not recommended for security)
+fun crypto_hash_md5(data) {
+    return call_function("crypto_md5", data, str_length(data))
+}
+
+// Encode data to Base64
+fun crypto_encode_base64(data) {
+    return call_function("crypto_base64_encode", data, str_length(data))
+}
+
+// Decode Base64 data
+fun crypto_decode_base64(encoded_data) {
+    var decoded_length = 0
+    return call_function("crypto_base64_decode", encoded_data, decoded_length)
+}
+
+// Generate a secure random UUID
+fun crypto_generate_uuid() {
+    return call_function("crypto_generate_uuid")
+}
+
+// Generate a secure random token of specified length
+fun crypto_generate_token(length) {
+    return call_function("crypto_generate_token", length)
+}
+
+// Generate random integer between min and max
+fun crypto_random_int(min_val, max_val) {
+    return call_function("crypto_random_int", min_val, max_val)
+}
+
+// Create HMAC signature using SHA256
+fun crypto_hmac_sha256(key, data) {
+    return call_function("crypto_hmac_sha256", key, str_length(key), data, str_length(data))
+}
+
+// Derive key using PBKDF2 with SHA256
+fun crypto_derive_key(password, salt, iterations, key_length) {
+    return call_function("crypto_pbkdf2_sha256", password, salt, iterations, key_length)
+}
+
+// Initialize crypto library (call once at startup)
+fun crypto_init() {
+    call_function("crypto_random_init")
+    log_info("Crypto utilities initialized")
+}
+
+// Demo function showing crypto capabilities
+fun crypto_demo() {
+    log_info("=== Crypto Utils Demo ===")
+    
+    // Hash demonstration
+    var test_data = "Hello, Kuyil Crypto!"
+    var hash = crypto_hash_sha256(test_data)
+    log_info("SHA256 of '" + test_data + "': " + hash)
+    
+    // Base64 demonstration
+    var encoded = crypto_encode_base64(test_data)
+    log_info("Base64 encoded: " + encoded)
+    
+    // UUID generation
+    var uuid = crypto_generate_uuid()
+    log_info("Generated UUID: " + uuid)
+    
+    // Random token
+    var token = crypto_generate_token(16)
+    log_info("Random token (16 bytes): " + token)
+    
+    // Random number
+    var random_num = crypto_random_int(1, 100)
+    log_info("Random number (1-100): " + random_num)
+    
+    // HMAC signature
+    var key = "secret_key_123"
+    var message = "important message"
+    var signature = crypto_hmac_sha256(key, message)
+    log_info("HMAC signature of '" + message + "': " + signature)
+    
+    log_info("=== Crypto Demo Complete ===")
+}
+
+// Security utilities
+fun crypto_secure_compare(str1, str2) {
+    return call_function("crypto_constant_time_compare", str1, str2, str_length(str1))
+}
+
+fun crypto_clear_error() {
+    call_function("crypto_clear_error")
+}
+
+fun crypto_get_error() {
+    return call_function("crypto_get_last_error")
+}
