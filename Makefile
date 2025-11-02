@@ -13,19 +13,19 @@ SOURCES = $(SRCDIR)/crypto_utils.c
 HEADERS = $(SRCDIR)/crypto_utils.h
 OBJECTS = $(BUILDDIR)/crypto_utils.o
 
-# Build directory
+# Main target (must be first for default)
+all: $(TARGET)
+
+# Build directory (phony to always allow make to proceed)
 $(BUILDDIR):
 	mkdir -p $(BUILDDIR)
-
-# Main target
-all: $(BUILDDIR) $(TARGET)
 
 $(TARGET): $(OBJECTS)
 	mkdir -p $(dir $(TARGET))
 	$(CC) -shared -o $(TARGET) $(OBJECTS) $(LIBS)
 	@echo "Built crypto utils shared library: $(TARGET)"
 
-$(BUILDDIR)/crypto_utils.o: $(SRCDIR)/crypto_utils.c $(HEADERS)
+$(BUILDDIR)/crypto_utils.o: $(SRCDIR)/crypto_utils.c $(HEADERS) | $(BUILDDIR)
 	$(CC) $(CFLAGS) -c $(SRCDIR)/crypto_utils.c -o $(BUILDDIR)/crypto_utils.o
 
 # Test program
@@ -71,4 +71,4 @@ docs:
 	@echo "Random:"
 	@echo "  crypto_random_*() - Secure random generation"
 
-.PHONY: all clean install test docs
+.PHONY: all clean install test docs build
