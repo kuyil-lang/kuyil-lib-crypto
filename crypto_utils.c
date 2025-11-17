@@ -47,7 +47,7 @@ static int hex_to_bytes(const char* hex, unsigned char* bytes, size_t max_length
 }
 
 // Hash Functions Implementation
-char* crypto_md5(const char* data, size_t length) {
+char* kyl_crypto_md5_native(const char* data, size_t length) {
     unsigned char hash[MD5_DIGEST_LENGTH];
     MD5_CTX md5;
     
@@ -75,7 +75,7 @@ char* crypto_sha1(const char* data, size_t length) {
     return bytes_to_hex(hash, SHA_DIGEST_LENGTH);
 }
 
-char* crypto_sha256(const char* data, size_t length) {
+char* kyl_crypto_sha256_native(const char* data, size_t length) {
     unsigned char hash[SHA256_DIGEST_LENGTH];
     SHA256_CTX sha256;
     
@@ -89,7 +89,7 @@ char* crypto_sha256(const char* data, size_t length) {
     return bytes_to_hex(hash, SHA256_DIGEST_LENGTH);
 }
 
-char* crypto_sha512(const char* data, size_t length) {
+char* kyl_crypto_sha512_native(const char* data, size_t length) {
     unsigned char hash[SHA512_DIGEST_LENGTH];
     SHA512_CTX sha512;
     
@@ -103,10 +103,10 @@ char* crypto_sha512(const char* data, size_t length) {
     return bytes_to_hex(hash, SHA512_DIGEST_LENGTH);
 }
 
-char* crypto_blake2b(const char* data, size_t length) {
+char* kyl_crypto_blake2b_native(const char* data, size_t length) {
     // For now, use SHA256 as a fallback since BLAKE2b requires additional library
     // In production, you would use the blake2 library
-    return crypto_sha256(data, length);
+    return kyl_crypto_sha256_native(data, length);
 }
 
 // AES Encryption Implementation
@@ -190,7 +190,7 @@ char* crypto_aes_encrypt(CryptoAESContext* ctx, const char* plaintext, size_t* o
     EVP_CIPHER_CTX_free(cipher_ctx);
     
     // Convert to base64 for easier handling
-    char* encoded = crypto_base64_encode((char*)ciphertext, ciphertext_length);
+    char* encoded = kyl_crypto_base64_encode_native((char*)ciphertext, ciphertext_length);
     free(ciphertext);
     
     if (encoded) {
@@ -208,7 +208,7 @@ char* crypto_aes_decrypt(CryptoAESContext* ctx, const char* ciphertext, size_t i
     
     // Decode from base64
     size_t decoded_length;
-    char* decoded = crypto_base64_decode(ciphertext, &decoded_length);
+    char* decoded = kyl_crypto_base64_decode_native(ciphertext, &decoded_length);
     if (!decoded) {
         return NULL;
     }
@@ -260,7 +260,7 @@ char* crypto_aes_decrypt(CryptoAESContext* ctx, const char* ciphertext, size_t i
 }
 
 // Base64 Implementation
-char* crypto_base64_encode(const char* data, size_t length) {
+char* kyl_crypto_base64_encode_native(const char* data, size_t length) {
     BIO* bio = BIO_new(BIO_s_mem());
     BIO* b64 = BIO_new(BIO_f_base64());
     bio = BIO_push(b64, bio);
@@ -282,7 +282,7 @@ char* crypto_base64_encode(const char* data, size_t length) {
     return encoded;
 }
 
-char* crypto_base64_decode(const char* encoded, size_t* output_length) {
+unsigned char* kyl_crypto_base64_decode_native(const char* encoded, size_t* output_length) {
     BIO* bio = BIO_new_mem_buf(encoded, -1);
     BIO* b64 = BIO_new(BIO_f_base64());
     bio = BIO_push(b64, bio);
@@ -290,7 +290,7 @@ char* crypto_base64_decode(const char* encoded, size_t* output_length) {
     BIO_set_flags(bio, BIO_FLAGS_BASE64_NO_NL);
     
     size_t max_length = strlen(encoded) * 3 / 4;
-    char* decoded = malloc(max_length + 1);
+    unsigned char* decoded = malloc(max_length + 1);
     if (!decoded) {
         BIO_free_all(bio);
         set_crypto_error("Memory allocation failed for base64 decode");
@@ -368,7 +368,7 @@ char* crypto_pbkdf2_sha256(const char* password, const char* salt, int iteration
 }
 
 // Random Number Generation Implementation
-void crypto_random_init(void) {
+void kyl_crypto_random_init_native(void) {
     // OpenSSL's RAND_* functions are automatically seeded in modern versions
     RAND_poll();
 }
@@ -379,7 +379,7 @@ void crypto_random_bytes(unsigned char* buffer, size_t length) {
     }
 }
 
-char* crypto_random_hex(size_t length) {
+char* kyl_crypto_random_hex_native(size_t length) {
     unsigned char* bytes = malloc(length);
     if (!bytes) {
         set_crypto_error("Memory allocation failed for random bytes");
@@ -392,7 +392,7 @@ char* crypto_random_hex(size_t length) {
     return hex;
 }
 
-int crypto_random_int(int min, int max) {
+int kyl_crypto_random_int_native(int min, int max) {
     if (min >= max) return min;
     
     unsigned int range = max - min;
@@ -415,7 +415,7 @@ void crypto_secure_zero(void* ptr, size_t length) {
     OPENSSL_cleanse(ptr, length);
 }
 
-char* crypto_generate_uuid(void) {
+char* kyl_crypto_generate_uuid_native(void) {
     uuid_t uuid;
     uuid_generate_random(uuid);
     
@@ -429,15 +429,15 @@ char* crypto_generate_uuid(void) {
     return uuid_str;
 }
 
-char* crypto_generate_token(size_t length) {
-    return crypto_random_hex(length);
+char* kyl_crypto_generate_token_native(size_t length) {
+    return kyl_crypto_random_hex_native(length);
 }
 
 // Error Handling
-const char* crypto_get_last_error(void) {
+const char* kyl_crypto_get_last_error_native(void) {
     return g_crypto_error;
 }
 
-void crypto_clear_error(void) {
+void kyl_crypto_clear_error_native(void) {
     g_crypto_error[0] = '\0';
 }

@@ -15,11 +15,11 @@ extern "C" {
 #endif
 
 // Hash Functions
-char* crypto_md5(const char* data, size_t length);
+char* kyl_crypto_md5_native(const char* data, size_t length);
 char* crypto_sha1(const char* data, size_t length);
-char* crypto_sha256(const char* data, size_t length);
-char* crypto_sha512(const char* data, size_t length);
-char* crypto_blake2b(const char* data, size_t length);
+char* kyl_crypto_sha256_native(const char* data, size_t length);
+char* kyl_crypto_sha512_native(const char* data, size_t length);
+char* kyl_crypto_blake2b_native(const char* data, size_t length);
 
 // Symmetric Encryption (AES)
 typedef struct {
@@ -35,8 +35,8 @@ char* crypto_aes_encrypt(CryptoAESContext* ctx, const char* plaintext, size_t* o
 char* crypto_aes_decrypt(CryptoAESContext* ctx, const char* ciphertext, size_t input_length, size_t* output_length);
 
 // Base64 Encoding/Decoding
-char* crypto_base64_encode(const char* data, size_t length);
-char* crypto_base64_decode(const char* encoded, size_t* output_length);
+char* kyl_crypto_base64_encode_native(const char* data, size_t length);
+unsigned char* kyl_crypto_base64_decode_native(const char* encoded, size_t* output_length);
 
 // HMAC (Hash-based Message Authentication Code)
 char* crypto_hmac_sha256(const char* key, size_t key_length, const char* data, size_t data_length);
@@ -46,10 +46,10 @@ char* crypto_hmac_sha512(const char* key, size_t key_length, const char* data, s
 char* crypto_pbkdf2_sha256(const char* password, const char* salt, int iterations, size_t key_length);
 
 // Random Number Generation
-void crypto_random_init(void);
+void kyl_crypto_random_init_native(void);
 void crypto_random_bytes(unsigned char* buffer, size_t length);
-char* crypto_random_hex(size_t length);
-int crypto_random_int(int min, int max);
+char* kyl_crypto_random_hex_native(size_t length);
+int kyl_crypto_random_int_native(int min, int max);
 
 // Digital Signatures (RSA)
 typedef struct {
@@ -67,12 +67,12 @@ char* crypto_rsa_decrypt(CryptoRSAKeyPair* keypair, const char* ciphertext);
 // Utility Functions
 bool crypto_constant_time_compare(const char* a, const char* b, size_t length);
 void crypto_secure_zero(void* ptr, size_t length);
-char* crypto_generate_uuid(void);
-char* crypto_generate_token(size_t length);
+char* kyl_crypto_generate_uuid_native(void);
+char* kyl_crypto_generate_token_native(size_t length);
 
 // Error Handling
-const char* crypto_get_last_error(void);
-void crypto_clear_error(void);
+const char* kyl_crypto_get_last_error_native(void);
+void kyl_crypto_clear_error_native(void);
 
 #ifdef __cplusplus
 }

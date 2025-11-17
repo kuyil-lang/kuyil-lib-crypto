@@ -9,9 +9,10 @@ BUILDDIR = build
 TARGET ?= ../../libs/libkylcrypto.so
 
 # Source files
-SOURCES = $(SRCDIR)/crypto_utils.c
+SOURCES = $(SRCDIR)/kyl_crypto_wrappers.c
 HEADERS = $(SRCDIR)/crypto_utils.h
-OBJECTS = $(BUILDDIR)/crypto_utils.o
+OBJECTS = $(BUILDDIR)/kyl_crypto_wrappers.o
+UTILS_LIB = $(BUILDDIR)/libcrypto_impl.a
 
 # Main target (must be first for default)
 all: $(TARGET)
@@ -20,13 +21,19 @@ all: $(TARGET)
 $(BUILDDIR):
 	mkdir -p $(BUILDDIR)
 
-$(TARGET): $(OBJECTS)
+$(TARGET): $(UTILS_LIB) $(OBJECTS)
 	mkdir -p $(dir $(TARGET))
-	$(CC) -shared -o $(TARGET) $(OBJECTS) $(LIBS)
+	$(CC) -shared -o $(TARGET) $(OBJECTS) $(UTILS_LIB) $(LIBS)
 	@echo "Built crypto utils shared library: $(TARGET)"
+
+$(UTILS_LIB): $(BUILDDIR)/crypto_utils.o | $(BUILDDIR)
+	ar rcs $(UTILS_LIB) $(BUILDDIR)/crypto_utils.o
 
 $(BUILDDIR)/crypto_utils.o: $(SRCDIR)/crypto_utils.c $(HEADERS) | $(BUILDDIR)
 	$(CC) $(CFLAGS) -c $(SRCDIR)/crypto_utils.c -o $(BUILDDIR)/crypto_utils.o
+
+$(BUILDDIR)/kyl_crypto_wrappers.o: $(SRCDIR)/kyl_crypto_wrappers.c $(HEADERS) | $(BUILDDIR)
+	$(CC) $(CFLAGS) -I../../src -c $(SRCDIR)/kyl_crypto_wrappers.c -o $(BUILDDIR)/kyl_crypto_wrappers.o
 
 # Test program
 test: libcrypto_utils.so test_crypto.c
